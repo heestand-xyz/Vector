@@ -43,7 +43,16 @@ extension VectorPath {
         
         var points: [CGPoint] = []
         cgPath.applyWithBlock { element in
-            points.append(element.pointee.points.pointee)
+            let element = element.pointee
+            switch element.type {
+            case .moveToPoint, .addLineToPoint, .addQuadCurveToPoint, .addCurveToPoint:
+                points.append(element.points.pointee)
+            case .closeSubpath:
+                // Closing a subpath supplies no point. The rounded path closes itself.
+                break
+            @unknown default:
+                break
+            }
         }
         if points.isEmpty {
             return RoundedPath(leadingPoint: .zero,
